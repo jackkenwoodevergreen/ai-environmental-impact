@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Real Environmental Cost of AI | For Camp Professionals</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --green-dark: #1a3a2a;
+    --green-mid: #2d6a4f;
+    --green-light: #40916c;
+    --green-pale: #b7e4c7;
+    --green-bg: #f0faf4;
+    --amber: #f59e0b;
+    --amber-light: #fef3c7;
+    --red: #ef4444;
+    --red-light: #fef2f2;
+    --blue: #3b82f6;
+    --blue-light: #eff6ff;
+    --slate: #334155;
+    --slate-light: #64748b;
+    --white: #ffffff;
+    --off-white: #fafbfc;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--off-white);
+    color: var(--slate);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* === HERO === */
+  .hero {
+    background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 50%, var(--green-light) 100%);
+    color: white;
+    padding: 80px 24px 100px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    opacity: 0.5;
+  }
+  .hero-content { position: relative; z-index: 1; max-width: 800px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 6px 16px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  .hero h1 {
+    font-size: clamp(2.2rem, 5vw, 3.5rem);
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 20px;
+    letter-spacing: -0.02em;
+  }
+  .hero p {
+    font-size: 1.15rem;
+    opacity: 0.85;
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+
+  /* === LAYOUT === */
+  .container { max-width: 900px; margin: 0 auto; padding: 0 24px; }
+
+  /* === TLDR BANNER === */
+  .tldr {
+    background: var(--white);
+    border: 2px solid var(--green-pale);
+    border-radius: 16px;
+    padding: 32px 36px;
+    margin: -50px auto 60px;
+    position: relative;
+    z-index: 2;
+    max-width: 900px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+  }
+  .tldr-label {
+    display: inline-block;
+    background: var(--green-mid);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 4px;
+    margin-bottom: 12px;
+  }
+  .tldr p {
+    font-size: 1.1rem;
+    color: var(--slate);
+    line-height: 1.7;
+  }
+  .tldr strong { color: var(--green-dark); }
+
+  /* === SECTIONS === */
+  section { margin-bottom: 72px; }
+  .section-label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--green-light);
+    margin-bottom: 8px;
+  }
+  section h2 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--green-dark);
+    margin-bottom: 8px;
+    letter-spacing: -0.01em;
+  }
+  section .subtitle {
+    font-size: 1.05rem;
+    color: var(--slate-light);
+    margin-bottom: 32px;
+    line-height: 1.6;
+  }
+
+  /* === STAT CARDS === */
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .stat-card {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    border: 1px solid #e8ecf0;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    transition: transform 0.2s;
+  }
+  .stat-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+  .stat-card .icon { font-size: 2rem; margin-bottom: 8px; }
+  .stat-card .number {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--green-dark);
+    line-height: 1.1;
+  }
+  .stat-card .number.amber { color: var(--amber); }
+  .stat-card .number.blue { color: var(--blue); }
+  .stat-card .label {
+    font-size: 0.82rem;
+    color: var(--slate-light);
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+
+  /* === CHART CONTAINERS === */
+  .chart-wrapper {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 32px;
+    border: 1px solid #e8ecf0;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    margin-bottom: 24px;
+  }
+  .chart-wrapper h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--green-dark);
+    margin-bottom: 4px;
+  }
+  .chart-wrapper .chart-subtitle {
+    font-size: 0.85rem;
+    color: var(--slate-light);
+    margin-bottom: 20px;
+  }
+  .chart-wrapper canvas { max-height: 400px; }
+
+  /* === COMPARISON TABLE === */
+  .comparison-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--white);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #e8ecf0;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    margin-bottom: 24px;
+  }
+  .comparison-table thead { background: var(--green-dark); color: white; }
+  .comparison-table th {
+    padding: 14px 20px;
+    text-align: left;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .comparison-table td {
+    padding: 16px 20px;
+    border-bottom: 1px solid #f1f3f5;
+    font-size: 0.95rem;
+  }
+  .comparison-table tr:last-child td { border-bottom: none; }
+  .comparison-table tr:hover { background: var(--green-bg); }
+  .comparison-table .activity-icon { margin-right: 8px; }
+  .comparison-table .highlight-row { background: var(--green-bg); font-weight: 600; }
+  .comparison-table .highlight-row td { color: var(--green-dark); }
+  .bar-cell { position: relative; }
+  .bar-visual {
+    display: inline-block;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--green-light);
+    vertical-align: middle;
+    margin-right: 8px;
+    min-width: 4px;
+  }
+  .bar-visual.amber { background: var(--amber); }
+  .bar-visual.red { background: var(--red); }
+
+  /* === VISUAL COMPARISON BLOCKS === */
+  .vs-block {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 24px;
+    background: var(--white);
+    border-radius: 16px;
+    padding: 36px;
+    border: 1px solid #e8ecf0;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    margin-bottom: 20px;
+  }
+  .vs-item { text-align: center; }
+  .vs-item .vs-icon { font-size: 3rem; margin-bottom: 8px; }
+  .vs-item .vs-value { font-size: 1.5rem; font-weight: 800; color: var(--green-dark); }
+  .vs-item .vs-label { font-size: 0.85rem; color: var(--slate-light); margin-top: 2px; }
+  .vs-divider {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--green-light);
+    background: var(--green-bg);
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+  }
+
+  /* === ICON GRID (water drops) === */
+  .drop-grid {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 36px;
+    border: 1px solid #e8ecf0;
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .drop-grid h3 { font-size: 1.1rem; font-weight: 600; color: var(--green-dark); margin-bottom: 4px; }
+  .drop-grid .drop-subtitle { font-size: 0.85rem; color: var(--slate-light); margin-bottom: 20px; }
+  .drops-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; max-width: 600px; margin: 0 auto 16px; }
+  .drop { width: 18px; height: 18px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); }
+  .drop.filled { background: var(--blue); opacity: 0.7; }
+  .drop.empty { background: #e2e8f0; }
+  .drop-legend { font-size: 0.82rem; color: var(--slate-light); margin-top: 12px; }
+
+  /* === CALLOUT === */
+  .callout {
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin-bottom: 24px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .callout.green { background: var(--green-bg); border-left: 4px solid var(--green-mid); }
+  .callout.amber { background: var(--amber-light); border-left: 4px solid var(--amber); }
+  .callout.blue { background: var(--blue-light); border-left: 4px solid var(--blue); }
+  .callout-icon { font-size: 1.5rem; flex-shrink: 0; margin-top: 2px; }
+  .callout-text { font-size: 0.95rem; line-height: 1.7; }
+  .callout-text strong { display: block; margin-bottom: 4px; font-size: 1rem; }
+
+  /* === QUOTE BLOCK === */
+  .quote-block {
+    background: var(--green-dark);
+    color: white;
+    border-radius: 16px;
+    padding: 48px 40px;
+    text-align: center;
+    margin: 48px 0;
+    position: relative;
+  }
+  .quote-block::before {
+    content: '\201C';
+    font-size: 6rem;
+    position: absolute;
+    top: -10px;
+    left: 30px;
+    opacity: 0.15;
+    font-family: Georgia, serif;
+    line-height: 1;
+  }
+  .quote-block p {
+    font-size: 1.25rem;
+    line-height: 1.7;
+    max-width: 650px;
+    margin: 0 auto;
+    font-weight: 400;
+  }
+  .quote-block .quote-attr {
+    margin-top: 16px;
+    font-size: 0.85rem;
+    opacity: 0.6;
+  }
+
+  /* === EFFICIENCY TIMELINE === */
+  .timeline {
+    position: relative;
+    padding-left: 40px;
+    margin: 24px 0;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: linear-gradient(to bottom, var(--red), var(--amber), var(--green-light));
+    border-radius: 3px;
+  }
+  .timeline-item {
+    position: relative;
+    margin-bottom: 28px;
+    background: var(--white);
+    border-radius: 12px;
+    padding: 20px 24px;
+    border: 1px solid #e8ecf0;
+  }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -33px;
+    top: 24px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 3px solid var(--white);
+    box-shadow: 0 0 0 2px var(--green-light);
+    background: var(--green-light);
+  }
+  .timeline-year {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--green-light);
+    margin-bottom: 4px;
+  }
+  .timeline-item h4 { font-size: 1rem; font-weight: 600; color: var(--green-dark); margin-bottom: 4px; }
+  .timeline-item p { font-size: 0.88rem; color: var(--slate-light); line-height: 1.6; }
+
+  /* === FOOTER === */
+  .footer {
+    background: var(--green-dark);
+    color: rgba(255,255,255,0.7);
+    padding: 48px 24px;
+    margin-top: 80px;
+    text-align: center;
+  }
+  .footer h3 { color: white; font-size: 1.3rem; margin-bottom: 12px; }
+  .footer p { font-size: 0.9rem; max-width: 600px; margin: 0 auto 24px; line-height: 1.7; }
+  .footer-links { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; }
+  .footer-links a {
+    color: var(--green-pale);
+    text-decoration: none;
+    font-size: 0.82rem;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: white; }
+
+  /* === RESPONSIVE === */
+  @media (max-width: 700px) {
+    .vs-block { grid-template-columns: 1fr; gap: 16px; }
+    .vs-divider { margin: 0 auto; }
+    .hero { padding: 60px 20px 80px; }
+    .tldr { padding: 24px; margin: -40px 16px 40px; }
+    .chart-wrapper { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== HERO ==================== -->
+<div class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">Data-Driven Reality Check</div>
+    <h1>The Real Environmental Cost of AI</h1>
+    <p>Camp people worry AI is destroying the planet. Here are the actual numbers, in context, so you can make an informed call.</p>
+  </div>
+</div>
+
+<!-- ==================== TLDR ==================== -->
+<div class="container">
+  <div class="tldr">
+    <div class="tldr-label">The Bottom Line</div>
+    <p><strong>A camp director using AI to write emails and build training materials produces less environmental impact than their morning coffee.</strong> The macro infrastructure question is real and worth watching. But your personal AI usage? It's a rounding error compared to almost any other daily activity.</p>
+  </div>
+</div>
+
+<!-- ==================== SECTION 1: WATER ==================== -->
+<div class="container">
+  <section>
+    <div class="section-label">Part 1</div>
+    <h2>The Water Question</h2>
+    <p class="subtitle">You've seen the headline: "Every ChatGPT query drinks a bottle of water." Here's what the numbers actually say.</p>
+
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="icon">💧</div>
+        <div class="number">0.3ml</div>
+        <div class="label">Water per ChatGPT query<br>(OpenAI, June 2025)</div>
+      </div>
+      <div class="stat-card">
+        <div class="icon">💧</div>
+        <div class="number">0.26ml</div>
+        <div class="label">Water per Gemini query<br>(Google, 2025)</div>
+      </div>
+      <div class="stat-card">
+        <div class="icon">💧</div>
+        <div class="number">5 drops</div>
+        <div class="label">That's what 0.26ml<br>actually looks like</div>
+      </div>
+    </div>
+
+    <div class="callout amber">
+      <div class="callout-icon">&#9888;&#65039;</div>
+      <div class="callout-text">
+        <strong>Where did the "bottle of water" claim come from?</strong>
+        A 2023 UC Riverside study estimated 519ml per 100-word response. But that number includes the entire upstream water footprint of electricity generation across the whole grid, not just what the data center actually uses. More recent direct measurements from the companies themselves, and independent analysts, put the real number 100x to 1,000x lower.
+      </div>
+    </div>
+
+    <div class="chart-wrapper">
+      <h3>Water Per Activity: How AI Compares</h3>
+      <p class="chart-subtitle">Milliliters of water consumed. Note the logarithmic scale. AI is barely visible.</p>
+      <canvas id="waterChart"></canvas>
+    </div>
+
+    <!-- VS Blocks -->
+    <div class="vs-block">
+      <div class="vs-item">
+        <div class="vs-icon">🚽</div>
+        <div class="vs-value">1 Flush</div>
+        <div class="vs-label">6,000 - 19,000ml of water</div>
+      </div>
+      <div class="vs-divider">=</div>
+      <div class="vs-item">
+        <div class="vs-icon">🤖</div>
+        <div class="vs-value">20,000+</div>
+        <div class="vs-label">ChatGPT queries (at 0.3ml each)</div>
+      </div>
+    </div>
+
+    <div class="vs-block">
+      <div class="vs-item">
+        <div class="vs-icon">🚿</div>
+        <div class="vs-value">1 Second Less</div>
+        <div class="vs-label">of shower time saved</div>
+      </div>
+      <div class="vs-divider">=</div>
+      <div class="vs-item">
+        <div class="vs-icon">🤖</div>
+        <div class="vs-value">40</div>
+        <div class="vs-label">ChatGPT queries worth of water</div>
+      </div>
+    </div>
+
+    <div class="vs-block">
+      <div class="vs-item">
+        <div class="vs-icon">🍔</div>
+        <div class="vs-value">1 Cheeseburger</div>
+        <div class="vs-label">~2,500,000ml (660 gallons)</div>
+      </div>
+      <div class="vs-divider">=</div>
+      <div class="vs-item">
+        <div class="vs-icon">🤖</div>
+        <div class="vs-value">8.3 Million</div>
+        <div class="vs-label">ChatGPT queries</div>
+      </div>
+    </div>
+
+    <div class="drop-grid">
+      <h3>Visualizing the Gap: One Toilet Flush vs. AI Queries</h3>
+      <p class="drop-subtitle">Each dot = 500 AI queries. The blue dots show how many queries fit in one single toilet flush.</p>
+      <div class="drops-container" id="dropGrid"></div>
+      <div class="drop-legend">40 dots x 500 queries = 20,000 ChatGPT queries = 1 toilet flush</div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 2: ENERGY ==================== -->
+  <section>
+    <div class="section-label">Part 2</div>
+    <h2>The Energy Question</h2>
+    <p class="subtitle">AI uses more electricity than a Google search. True. But compared to other things you do every day? It's tiny.</p>
+
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="icon">&#9889;</div>
+        <div class="number">0.3 Wh</div>
+        <div class="label">Energy per ChatGPT query<br>(2025 estimate)</div>
+      </div>
+      <div class="stat-card">
+        <div class="icon">&#9889;</div>
+        <div class="number amber">10x</div>
+        <div class="label">Drop in energy per query<br>from 2023 to 2025</div>
+      </div>
+      <div class="stat-card">
+        <div class="icon">&#9889;</div>
+        <div class="number blue">33x</div>
+        <div class="label">Google Gemini efficiency gain<br>in just 12 months</div>
+      </div>
+    </div>
+
+    <div class="chart-wrapper">
+      <h3>Carbon Emissions: AI vs. Everyday Activities</h3>
+      <p class="chart-subtitle">Grams of CO2 produced per activity. One ChatGPT query is a sliver.</p>
+      <canvas id="carbonChart"></canvas>
+    </div>
+
+    <div class="vs-block">
+      <div class="vs-item">
+        <div class="vs-icon">📺</div>
+        <div class="vs-value">1 Hr Netflix</div>
+        <div class="vs-label">~42 grams CO2</div>
+      </div>
+      <div class="vs-divider">=</div>
+      <div class="vs-item">
+        <div class="vs-icon">🤖</div>
+        <div class="vs-value">~400</div>
+        <div class="vs-label">ChatGPT queries</div>
+      </div>
+    </div>
+
+    <div class="vs-block">
+      <div class="vs-item">
+        <div class="vs-icon">✈️</div>
+        <div class="vs-value">1 Transatlantic Flight</div>
+        <div class="vs-label">~1,000 kg CO2 per passenger</div>
+      </div>
+      <div class="vs-divider">=</div>
+      <div class="vs-item">
+        <div class="vs-icon">🤖</div>
+        <div class="vs-value">3.5 Million</div>
+        <div class="vs-label">ChatGPT queries</div>
+      </div>
+    </div>
+
+    <div class="chart-wrapper">
+      <h3>How Many ChatGPT Queries Equal One...</h3>
+      <p class="chart-subtitle">Putting AI usage in terms of activities you already do without thinking twice.</p>
+      <canvas id="equivalentChart"></canvas>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 3: EFFICIENCY TREND ==================== -->
+  <section>
+    <div class="section-label">Part 3</div>
+    <h2>It's Getting Better. Fast.</h2>
+    <p class="subtitle">Unlike most environmental problems, AI efficiency is improving dramatically year over year. This trend is accelerating, not slowing.</p>
+
+    <div class="chart-wrapper">
+      <h3>Energy Per AI Query Over Time</h3>
+      <p class="chart-subtitle">Watt-hours per query. The trend line tells the story.</p>
+      <canvas id="efficiencyChart"></canvas>
+    </div>
+
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-year">2023</div>
+        <h4>3.0 Wh per query</h4>
+        <p>Early ChatGPT estimates. High energy usage. This is where the scary headlines came from.</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">2024</div>
+        <h4>~1.0 Wh per query</h4>
+        <p>Model optimization and better hardware. Google's first-gen Gemini launches. Microsoft begins zero-water-cooling data center pilots.</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">2025</div>
+        <h4>0.24 - 0.3 Wh per query</h4>
+        <p>10x improvement from 2023. Google reports 33x efficiency gain in one year. Carbon per query drops 44x. Microsoft expands zero-water data centers.</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">2026 and Beyond</div>
+        <h4>Trend: continued rapid improvement</h4>
+        <p>Google's Ironwood TPU is 30x more energy-efficient than its first public TPU. Both Google and Microsoft have pledged to be water-positive by 2030. Renewable energy investment is accelerating.</p>
+      </div>
+    </div>
+
+    <div class="callout green">
+      <div class="callout-icon">&#127793;</div>
+      <div class="callout-text">
+        <strong>The Efficiency Paradox</strong>
+        Unlike driving a car or running a dishwasher, AI gets dramatically more efficient every single year. The same query that used 3 watt-hours in 2023 uses 0.3 in 2025. No other technology in your daily life is improving at this rate.
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 4: THE HONEST PART ==================== -->
+  <section>
+    <div class="section-label">Part 4</div>
+    <h2>The Honest Part: Where the Concern is Real</h2>
+    <p class="subtitle">Individual usage is negligible. But at global scale, the infrastructure question deserves attention.</p>
+
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="icon">&#127759;</div>
+        <div class="number amber">1,050</div>
+        <div class="label">Terawatt-hours projected global<br>data center electricity by 2026</div>
+      </div>
+      <div class="stat-card">
+        <div class="icon">&#127759;</div>
+        <div class="number amber">4-6%</div>
+        <div class="label">of total US electricity<br>consumed by data centers</div>
+      </div>
+      <div class="stat-card">
+        <div class="icon">&#127759;</div>
+        <div class="number blue">73%</div>
+        <div class="label">potential CO2 reduction with<br>smart siting &amp; green energy</div>
+      </div>
+    </div>
+
+    <div class="callout amber">
+      <div class="callout-icon">&#9888;&#65039;</div>
+      <div class="callout-text">
+        <strong>The macro picture matters.</strong>
+        Data centers globally could consume more electricity than Japan by 2026. AI-related water use may reach 1 trillion liters annually by 2028. These are infrastructure-level questions that require policy and corporate accountability. They are real.
+      </div>
+    </div>
+
+    <div class="callout green">
+      <div class="callout-icon">&#9989;</div>
+      <div class="callout-text">
+        <strong>But the industry is responding.</strong>
+        Microsoft launched zero-water-cooling data centers in 2024, expanding in 2026. Google and Microsoft have both pledged to be water-positive by 2030. A Cornell study shows smart siting and green energy could cut data center CO2 by 73% and water use by 86%. Efficiency per query is improving 10-30x per year.
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== QUOTE ==================== -->
+  <div class="quote-block">
+    <p>The environmental cost of you, a camp director, using AI to draft parent emails and build training outlines is less than brewing your morning coffee. Don't let a macro infrastructure debate stop you from using a tool that gives you hours back every week.</p>
+    <div class="quote-attr">The reframe for your next conference conversation</div>
+  </div>
+
+  <!-- ==================== SECTION 5: WHAT TO SAY ==================== -->
+  <section>
+    <div class="section-label">Part 5</div>
+    <h2>What to Say When Someone Brings This Up</h2>
+    <p class="subtitle">Three responses depending on your audience and how deep they want to go.</p>
+
+    <div class="callout green">
+      <div class="callout-icon">&#128172;</div>
+      <div class="callout-text">
+        <strong>The Quick Answer (10 seconds)</strong>
+        "One hour of Netflix produces more carbon than 400 AI queries. My morning shower uses more water than a year of AI usage. The environmental concern is real at the infrastructure level, but my personal usage as a camp director is negligible."
+      </div>
+    </div>
+
+    <div class="callout blue">
+      <div class="callout-icon">&#128172;</div>
+      <div class="callout-text">
+        <strong>The Thoughtful Answer (30 seconds)</strong>
+        "The industry-scale question is legitimate and the tech companies are investing billions to address it. Microsoft already has zero-water data centers. Google cut their per-query carbon by 44x in one year. But when we're talking about a camp director using AI to write a newsletter or build a training outline, the environmental cost is less than flushing your toilet. I'm not going to avoid a tool that saves me 10 hours a week because of that."
+      </div>
+    </div>
+
+    <div class="callout amber">
+      <div class="callout-icon">&#128172;</div>
+      <div class="callout-text">
+        <strong>The Honest Pushback (if they press)</strong>
+        "If you're running your camp on CampMinder, sending emails through Gmail, hosting Zoom calls, and storing photos in the cloud, you're already using the same data center infrastructure. AI adds a fraction of a percent to that footprint. The question isn't whether technology has an environmental cost. It does. The question is whether this particular use is worth the tradeoff. For me, getting 10 hours a week back to spend with staff and kids? That's worth five drops of water per query."
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== COMPARISON TABLE ==================== -->
+  <section>
+    <div class="section-label">Reference</div>
+    <h2>The Full Comparison Table</h2>
+    <p class="subtitle">Everything in one place. Bookmark this.</p>
+
+    <table class="comparison-table">
+      <thead>
+        <tr>
+          <th>Activity</th>
+          <th>Water Used</th>
+          <th>CO2 Produced</th>
+          <th>AI Query Equivalent</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="highlight-row">
+          <td><span class="activity-icon">🤖</span>1 ChatGPT Query</td>
+          <td>0.3ml</td>
+          <td>~0.1g</td>
+          <td>1 query</td>
+        </tr>
+        <tr>
+          <td><span class="activity-icon">🔍</span>1 Google Search</td>
+          <td>~0.1ml</td>
+          <td>~1-10g</td>
+          <td>~1-3 queries</td>
+        </tr>
+        <tr>
+          <td><span class="activity-icon">☕</span>1 Cup of Coffee</td>
+          <td>140,000ml (37 gal)</td>
+          <td>~50-100g</td>
+          <td>~467,000 queries (water)</td>
+        </tr>
+        <tr>
+          <td><span class="activity-icon">🚽</span>1 Toilet Flush</td>
+          <td>6,000-19,000ml</td>
+          <td>minimal</td>
+          <td>~20,000-63,000 queries</td>
+        </tr>
+        <tr>
+          <td><span class="activity-icon">🚿</span>8-Min Shower</td>
+          <td>64,000ml (17 gal)</td>
+          <td>~500-1,000g</td>
+          <td>~213,000 queries</td>
+        </tr>
+        <tr>
+          <td><span class="activity-icon">📺</span>1 Hr Netflix</td>
+          <td>~15,000ml</td>
+          <td>~42g</td>
+          <td>~400 queries (carbon)</td>
+        </tr>
+        <tr>
+          <td><span class="activity-icon">🧺</span>1 Load Laundry</td>
+          <td>102,000-204,000ml</td>
+          <td>~600-1,800g</td>
+          <td>~340,000-680,000 queries</td>
+        </tr>
+        <tr>
+          <td><span class="activity-icon">🍔</span>1 Cheeseburger</td>
+          <td>~2,500,000ml (660 gal)</td>
+          <td>~3,500-5,000g</td>
+          <td>~8.3 million queries</td>
+        </tr>
+        <tr>
+          <td><span class="activity-icon">🚗</span>Driving 1 Mile</td>
+          <td>varies</td>
+          <td>~300g</td>
+          <td>~2,850 queries (carbon)</td>
+        </tr>
+        <tr>
+          <td><span class="activity-icon">✈️</span>Transatlantic Flight</td>
+          <td>varies</td>
+          <td>~1,000,000g</td>
+          <td>~3.5 million queries</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<!-- ==================== FOOTER ==================== -->
+<div class="footer">
+  <div class="container">
+    <h3>Sources</h3>
+    <p>This report was built from published data, academic research, and corporate sustainability disclosures. All numbers cited with their most recent available figures as of early 2026.</p>
+    <ul class="footer-links">
+      <li><a href="https://www.datacenterdynamics.com/en/news/sam-altman-chatgpt-queries-consume-034-watt-hours-of-electricity-and-0000085-gallons-of-water/" target="_blank">OpenAI Energy/Water Data</a></li>
+      <li><a href="https://www.technologyreview.com/2025/08/21/1122288/google-gemini-ai-energy/" target="_blank">Google Gemini Energy Data (MIT Tech Review)</a></li>
+      <li><a href="https://itwire.com/business-it-news/data/watching-netflix-or-youtube-for-an-hour-produces-more-co2-than-1,000-chatgpt-queries.html" target="_blank">Netflix vs AI CO2 Comparison</a></li>
+      <li><a href="https://www.washingtonpost.com/climate-environment/2025/08/26/ai-climate-costs-efficiency/" target="_blank">Washington Post: AI vs Daily Habits</a></li>
+      <li><a href="https://news.cornell.edu/stories/2025/11/roadmap-shows-environmental-impact-ai-data-center-boom" target="_blank">Cornell: Data Center Environmental Roadmap</a></li>
+      <li><a href="https://www.microsoft.com/en-us/microsoft-cloud/blog/2024/12/09/sustainable-by-design-next-generation-datacenters-consume-zero-water-for-cooling/" target="_blank">Microsoft: Zero-Water Data Centers</a></li>
+      <li><a href="https://www.technologyreview.com/2025/05/20/1116327/ai-energy-usage-climate-footprint-big-tech/" target="_blank">MIT Tech Review: AI Energy Footprint</a></li>
+      <li><a href="https://news.ucr.edu/articles/2023/04/28/ai-programs-consume-large-volumes-scarce-water" target="_blank">UC Riverside: Original 519ml Study</a></li>
+      <li><a href="https://watercalculator.org/water-footprint-of-food-guide/" target="_blank">Water Footprint of Food Guide</a></li>
+      <li><a href="https://epoch.ai/gradient-updates/how-much-energy-does-chatgpt-use" target="_blank">Epoch AI: ChatGPT Energy Analysis</a></li>
+    </ul>
+  </div>
+</div>
+
+<!-- ==================== CHARTS ==================== -->
+<script>
+// Color palette
+const green = '#2d6a4f';
+const greenLight = '#40916c';
+const greenPale = '#b7e4c7';
+const amber = '#f59e0b';
+const red = '#ef4444';
+const blue = '#3b82f6';
+const slate = '#64748b';
+
+// Chart.js defaults
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.color = slate;
+
+// ===== WATER CHART (LOG SCALE) =====
+new Chart(document.getElementById('waterChart'), {
+  type: 'bar',
+  data: {
+    labels: ['1 AI Query\n(OpenAI)', '1 AI Query\n(Google)', '1 Google\nSearch', '1 Cup\nof Tea', '1 Toilet\nFlush', '8-Min\nShower', '1 Load\nLaundry', '1 Cup\nof Coffee', '1 Cheese-\nburger'],
+    datasets: [{
+      data: [0.3, 0.26, 0.1, 34000, 12000, 64000, 150000, 140000, 2500000],
+      backgroundColor: [green, green, greenLight, amber, amber, amber, amber, red, red],
+      borderRadius: 6,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    aspectRatio: 2,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: ctx => {
+            const v = ctx.raw;
+            if (v >= 1000000) return (v/1000000).toFixed(1) + ' million ml';
+            if (v >= 1000) return (v/1000).toFixed(0) + ' liters';
+            return v + ' ml';
+          }
+        }
+      }
+    },
+    scales: {
+      y: {
+        type: 'logarithmic',
+        title: { display: true, text: 'Milliliters of Water (log scale)', font: { size: 12 } },
+        grid: { color: '#f1f3f5' },
+        ticks: {
+          callback: v => {
+            if (v >= 1000000) return (v/1000000) + 'M';
+            if (v >= 1000) return (v/1000) + 'K';
+            return v;
+          }
+        }
+      },
+      x: {
+        grid: { display: false },
+        ticks: { font: { size: 11 }, maxRotation: 0 }
+      }
+    }
+  }
+});
+
+// ===== CARBON CHART =====
+new Chart(document.getElementById('carbonChart'), {
+  type: 'bar',
+  data: {
+    labels: ['1 AI Query', '1 Google Search', '1 Hr Netflix', '1 Mile Driving', '1 Shower (8 min)', '1 Cheeseburger'],
+    datasets: [{
+      data: [0.1, 5, 42, 300, 750, 4000],
+      backgroundColor: [green, greenLight, amber, amber, red, red],
+      borderRadius: 6,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    responsive: true,
+    indexAxis: 'y',
+    maintainAspectRatio: true,
+    aspectRatio: 1.8,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: ctx => ctx.raw + 'g CO2'
+        }
+      }
+    },
+    scales: {
+      x: {
+        type: 'logarithmic',
+        title: { display: true, text: 'Grams of CO2 (log scale)', font: { size: 12 } },
+        grid: { color: '#f1f3f5' },
+        ticks: {
+          callback: v => {
+            if (v >= 1000) return (v/1000) + 'kg';
+            return v + 'g';
+          }
+        }
+      },
+      y: { grid: { display: false } }
+    }
+  }
+});
+
+// ===== EQUIVALENCE CHART =====
+new Chart(document.getElementById('equivalentChart'), {
+  type: 'bar',
+  data: {
+    labels: ['1 Hr Netflix', '1 Mile Driving', '8-Min Shower\n(water)', '1 Toilet Flush\n(water)', '1 Cup Coffee\n(water)', '1 Cheeseburger\n(water)', '1 Transatlantic\nFlight (carbon)'],
+    datasets: [{
+      label: 'ChatGPT queries to equal this activity',
+      data: [400, 2850, 213000, 20000, 467000, 8300000, 3500000],
+      backgroundColor: [greenLight, greenLight, amber, amber, amber, red, red],
+      borderRadius: 6,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    aspectRatio: 2,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: ctx => {
+            const v = ctx.raw;
+            if (v >= 1000000) return (v/1000000).toFixed(1) + ' million queries';
+            if (v >= 1000) return (v/1000).toFixed(0) + 'K queries';
+            return v + ' queries';
+          }
+        }
+      }
+    },
+    scales: {
+      y: {
+        type: 'logarithmic',
+        title: { display: true, text: 'Number of ChatGPT Queries (log scale)', font: { size: 12 } },
+        grid: { color: '#f1f3f5' },
+        ticks: {
+          callback: v => {
+            if (v >= 1000000) return (v/1000000) + 'M';
+            if (v >= 1000) return (v/1000) + 'K';
+            return v;
+          }
+        }
+      },
+      x: {
+        grid: { display: false },
+        ticks: { font: { size: 11 }, maxRotation: 0 }
+      }
+    }
+  }
+});
+
+// ===== EFFICIENCY OVER TIME =====
+new Chart(document.getElementById('efficiencyChart'), {
+  type: 'line',
+  data: {
+    labels: ['Early 2023', 'Late 2023', 'Mid 2024', 'Late 2024', 'Mid 2025', 'Late 2025'],
+    datasets: [{
+      label: 'Watt-hours per query',
+      data: [3.0, 2.5, 1.5, 0.8, 0.3, 0.24],
+      borderColor: green,
+      backgroundColor: 'rgba(45, 106, 79, 0.1)',
+      fill: true,
+      tension: 0.4,
+      pointRadius: 6,
+      pointBackgroundColor: [red, red, amber, amber, green, green],
+      pointBorderColor: 'white',
+      pointBorderWidth: 2,
+      borderWidth: 3,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    aspectRatio: 2.2,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: ctx => ctx.raw + ' Wh per query'
+        }
+      }
+    },
+    scales: {
+      y: {
+        title: { display: true, text: 'Watt-hours per Query', font: { size: 12 } },
+        grid: { color: '#f1f3f5' },
+        min: 0,
+        max: 3.5,
+      },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// ===== DROP GRID =====
+const dropContainer = document.getElementById('dropGrid');
+for (let i = 0; i < 40; i++) {
+  const drop = document.createElement('div');
+  drop.className = 'drop filled';
+  dropContainer.appendChild(drop);
+}
+</script>
+
+</body>
+</html>
